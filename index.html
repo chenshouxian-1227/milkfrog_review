@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f2f5fa">
+<title>复习排期</title>
+<style>
+/* ============================================================
+   设计变量
+   ============================================================ */
+:root{
+  --bg:#f2f5fa;
+  --card:#ffffff;
+
+  --brand:#2f6fed;
+  --brand-deep:#1f56cc;
+  --brand-soft:#e9f0ff;
+
+  --violet:#7c5cf0;
+  --violet-soft:#efeaff;
+
+  --ink:#17202e;
+  --ink-2:#5a6a80;
+  --ink-3:#98a5b8;
+
+  --line:#e4eaf3;
+  --line-soft:#f1f5fa;
+
+  --ok:#12a150;
+  --ok-soft:#e6f6ed;
+  --warn:#e08600;
+  --warn-soft:#fff4e0;
+  --danger:#e5484d;
+  --danger-soft:#fdecec;
+
+  --r-lg:16px;
+  --r-md:12px;
+  --r-sm:9px;
+
+  --shadow:0 1px 2px rgba(23,32,46,.05), 0 10px 26px -14px rgba(23,32,46,.16);
+  --shadow-sm:0 1px 2px rgba(23,32,46,.06);
+}
+
+/* ============================================================
+   基础重置
+   ============================================================ */
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  font-size:14px;
+  line-height:1.5;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(100px + env(safe-area-inset-bottom));
+}
+button{font-family:inherit;cursor:pointer;}
+input,textarea,select{font-family:inherit;}
+h1,h2,h3,p,ul,li{margin:0;padding:0;list-style:none;}
+
+/* 通用输入框：统一 box-sizing + 防止固有最小宽度撑破布局 */
+input[type=text],
+input[type=number],
+input[type=date],
+input[type=datetime-local],
+textarea{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:10px;
+  padding:10px 12px;
+  font-size:13px;
+  color:var(--ink);
+  outline:none;
+  transition:border-color .16s, box-shadow .16s;
+}
+input[type=date],
+input[type=datetime-local]{
+  min-height:42px;
+  line-height:1.2;
+}
+input:focus,
+textarea:focus{
+  border-color:var(--brand);
+  box-shadow:0 0 0 3px var(--brand-soft);
+}
+input::placeholder,
+textarea::placeholder{color:var(--ink-3);}
+
+/* ============================================================
+   顶栏
+   ============================================================ */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:rgba(242,245,250,.94);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid rgba(228,234,243,.9);
+}
+.brand{flex:1 1 auto;min-width:0;}
+.brand h1{
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:.2px;
+}
+.brand p{
+  font-size:11px;
+  color:var(--ink-3);
+  margin-top:2px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+/* 通知权限状态胶囊 */
+.pill{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--ink-2);
+  font-size:11px;
+  padding:6px 10px;
+  border-radius:999px;
+  white-space:nowrap;
+  box-shadow:var(--shadow-sm);
+}
+.pill .dot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--ink-3);
+  flex:0 0 auto;
+}
+.pill.on .dot{background:var(--ok);}
+.pill.off .dot{background:var(--danger);}
+
+/* ============================================================
+   统计条
+   ============================================================ */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0,1fr));
+  gap:8px;
+  padding:12px 16px 0;
+  min-width:0;
+}
+.stat{
+  min-width:0;
+  background:#fff;
+  border-radius:var(--r-md);
+  padding:10px 11px;
+  box-shadow:var(--shadow-sm);
+}
+.stat b{
+  display:block;
+  font-size:18px;
+  font-weight:700;
+  line-height:1.2;
+  letter-spacing:-.4px;
+  font-variant-numeric:tabular-nums;
+}
+.stat b small{
+  font-size:11px;
+  font-weight:600;
+  color:var(--ink-3);
+  margin-left:1px;
+}
+.stat span{
+  display:block;
+  font-size:10px;
+  color:var(--ink-3);
+  margin-top:2px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.stat.accent b{color:var(--brand);}
+.stat.warn b{color:var(--danger);}
+
+/* ============================================================
+   分段控制器
+   ============================================================ */
+.segmented{
+  display:flex;
+  gap:2px;
+  margin:12px 16px 0;
+  padding:3px;
+  background:#e6ecf5;
+  border-radius:11px;
+}
+.segmented button{
+  flex:1 1 0;
+  min-width:0;
+  border:0;
+  background:transparent;
+  padding:8px 0;
+  font-size:13px;
+  font-weight:600;
+  color:var(--ink-2);
+  border-radius:9px;
+  transition:background .16s, color .16s;
+}
+.segmented button.active{
+  background:#fff;
+  color:var(--brand);
+  box-shadow:0 1px 3px rgba(23,32,46,.12);
+}
+
+/* ============================================================
+   日期分组
+   ============================================================ */
+.day-group{margin-top:14px;}
+.day-head{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:0 18px 7px;
+  width:100%;
+  border:0;
+  background:transparent;
+  text-align:left;
+}
+.day-head h3{
+  font-size:13px;
+  font-weight:700;
+  flex:0 0 auto;
+}
+.day-head .meta{
+  flex:1 1 auto;
+  min-width:0;
+  font-size:11px;
+  color:var(--ink-3);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.day-head .chev{
+  flex:0 0 auto;
+  font-size:13px;
+  color:var(--ink-3);
+  transition:transform .18s;
+  line-height:1;
+}
+.day-group.open .chev{transform:rotate(90deg);}
+
+.day-group.overdue .day-head h3{color:var(--danger);}
+.day-group.today .day-head h3{color:var(--brand);}
+
+/* ============================================================
+   任务卡
+   ============================================================ */
+.task{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0 16px 8px;
+  padding:11px 11px 11px 13px;
+  background:#fff;
+  border-radius:var(--r-md);
+  box-shadow:var(--shadow-sm);
+  overflow:hidden;
+  transition:opacity .18s, transform .12s;
+}
+/* 左侧类型色条 */
+.task::before{
+  content:'';
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:3px;
+  background:var(--brand);
+}
+.task.k-review::before{background:var(--violet);}
+.task.done::before{background:var(--ok);}
+.task.done{opacity:.55;}
+.task.done .t-title{text-decoration:line-through;text-decoration-color:var(--ink-3);}
+.task.overdue::before{background:var(--danger);}
+
+/* 左侧时间按钮（点击可改时间） */
+.t-time{
+  flex:0 0 auto;
+  width:44px;
+  border:0;
+  background:transparent;
+  padding:0;
+  text-align:center;
+  color:var(--ink);
+}
+.t-time .hh{
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:-.3px;
+  font-variant-numeric:tabular-nums;
+  line-height:1.25;
+}
+.t-time .dur{
+  display:block;
+  font-size:9px;
+  color:var(--ink-3);
+  margin-top:1px;
+  white-space:nowrap;
+}
+.task.overdue .t-time .hh{color:var(--danger);}
+
+/* 中间内容 */
+.t-body{
+  flex:1 1 auto;
+  min-width:0;
+}
+.t-title{
+  font-size:13.5px;
+  font-weight:600;
+  line-height:1.35;
+  word-break:break-word;
+}
+.t-sub{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  flex-wrap:wrap;
+  margin-top:4px;
+  font-size:11px;
+  color:var(--ink-3);
+  min-width:0;
+}
+/* 任务卡里的科目标签（不能与科目卡的 .subj 重名，否则会继承卡片样式） */
+.t-sub .t-subj{
+  max-width:9em;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* 徽章 */
+.badge{
+  flex:0 0 auto;
+  font-size:10px;
+  font-weight:600;
+  line-height:1.5;
+  padding:1px 6px;
+  border-radius:5px;
+  white-space:nowrap;
+}
+.badge.learn{background:var(--brand-soft);color:var(--brand);}
+.badge.review{background:var(--violet-soft);color:var(--violet);}
+.badge.late{background:var(--warn-soft);color:var(--warn);}
+.badge.overdue{background:var(--danger-soft);color:var(--danger);}
+
+/* 右侧操作 */
+.t-actions{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:1px;
+}
+.icon-btn{
+  width:30px;
+  height:30px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  display:grid;
+  place-items:center;
+  color:var(--ink-3);
+  padding:0;
+}
+.icon-btn:active{background:var(--line-soft);}
+.icon-btn.danger:active{background:var(--danger-soft);color:var(--danger);}
+
+/* 圆形完成勾选 */
+.check{
+  flex:0 0 auto;
+  width:23px;
+  height:23px;
+  border-radius:50%;
+  border:1.8px solid #ccd7e5;
+  background:#fff;
+  display:grid;
+  place-items:center;
+  padding:0;
+  color:transparent;
+  transition:all .16s;
+}
+.check.on{
+  background:var(--ok);
+  border-color:var(--ok);
+  color:#fff;
+}
+
+/* ============================================================
+   科目卡
+   ============================================================ */
+.subj{
+  margin:0 16px 12px;
+  padding:14px;
+  background:#fff;
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+}
+.subj-top{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  min-width:0;
+}
+.subj-top .grow{flex:1 1 auto;min-width:0;}
+.subj-name{
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:-.2px;
+  word-break:break-word;
+}
+.subj-meta{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-top:4px;
+  font-size:11px;
+  color:var(--ink-3);
+}
+.subj-meta .split{color:#dbe3ee;}
+
+/* 距考试天数小块 */
+.countdown{
+  flex:0 0 auto;
+  text-align:center;
+  min-width:52px;
+  padding:5px 8px;
+  border-radius:9px;
+  background:var(--brand-soft);
+  color:var(--brand);
+}
+.countdown b{
+  display:block;
+  font-size:16px;
+  font-weight:700;
+  line-height:1.2;
+  font-variant-numeric:tabular-nums;
+}
+.countdown span{display:block;font-size:9px;margin-top:1px;}
+.countdown.urgent{background:var(--danger-soft);color:var(--danger);}
+.countdown.warnx{background:var(--warn-soft);color:var(--warn);}
+
+/* 进度条 */
+.progress{
+  height:6px;
+  border-radius:99px;
+  background:#eef2f8;
+  overflow:hidden;
+  margin-top:12px;
+}
+.progress i{
+  display:block;
+  height:100%;
+  border-radius:99px;
+  background:linear-gradient(90deg,#2f6fed,#5b8bff);
+  transition:width .3s;
+}
+.prog-text{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:5px;
+  font-size:10px;
+  color:var(--ink-3);
+  min-width:0;
+}
+.prog-text span{
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* 排期提示 */
+.notice{
+  display:flex;
+  gap:6px;
+  margin-top:10px;
+  padding:8px 10px;
+  border-radius:var(--r-sm);
+  background:var(--warn-soft);
+  color:#9a6400;
+  font-size:11px;
+  line-height:1.45;
+}
+.notice svg{flex:0 0 auto;margin-top:1px;}
+
+/* 知识点列表 */
+.pt-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px solid var(--line-soft);
+  font-size:11px;
+  color:var(--ink-3);
+}
+.pt-head b{color:var(--ink-2);font-size:11.5px;}
+.pt-list{margin-top:2px;}
+.pt{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 0;
+  border-bottom:1px solid var(--line-soft);
+  min-width:0;
+}
+.pt:last-child{border-bottom:0;}
+.pt .idx{
+  flex:0 0 auto;
+  width:18px;
+  font-size:10px;
+  color:var(--ink-3);
+  font-variant-numeric:tabular-nums;
+  text-align:center;
+}
+.pt .nm{
+  flex:1 1 auto;
+  min-width:0;
+  font-size:12.5px;
+  color:var(--ink-2);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.pt .rm{
+  flex:0 0 auto;
+  width:26px;
+  height:26px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--ink-3);
+  display:grid;
+  place-items:center;
+  padding:0;
+}
+.pt .rm:active{background:var(--danger-soft);color:var(--danger);}
+
+/* 添加知识点行 */
+.pt-add{
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+  min-width:0;
+}
+.pt-add input{
+  flex:1 1 auto;
+  min-width:0;
+  padding:9px 11px;
+  font-size:12.5px;
+}
+.pt-add button{
+  flex:0 0 auto;
+  width:40px;
+  border:0;
+  border-radius:10px;
+  background:var(--brand);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  padding:0;
+}
+.pt-add button:active{background:var(--brand-deep);}
+.pt-add button:disabled{background:#c3d3ee;}
+
+/* 科目卡底部操作 */
+.subj-foot{
+  display:flex;
+  gap:8px;
+  margin-top:12px;
+}
+.ghost-btn{
+  flex:1 1 0;
+  min-width:0;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--ink-2);
+  font-size:12px;
+  font-weight:600;
+  padding:9px 0;
+  border-radius:10px;
+}
+.ghost-btn:active{background:var(--line-soft);}
+.ghost-btn.danger{color:var(--danger);border-color:#f3d6d7;}
+
+/* ============================================================
+   空状态
+   ============================================================ */
+.empty{
+  margin:36px 24px;
+  text-align:center;
+}
+.empty .ico{
+  width:56px;
+  height:56px;
+  margin:0 auto 14px;
+  border-radius:18px;
+  background:#fff;
+  box-shadow:var(--shadow-sm);
+  display:grid;
+  place-items:center;
+  color:var(--ink-3);
+}
+.empty h3{
+  font-size:14px;
+  font-weight:700;
+  color:var(--ink);
+}
+.empty p{
+  font-size:12px;
+  color:var(--ink-3);
+  margin-top:6px;
+  line-height:1.6;
+}
+
+/* ============================================================
+   悬浮按钮
+   ============================================================ */
+.fab{
+  position:fixed;
+  right:18px;
+  bottom:calc(20px + env(safe-area-inset-bottom));
+  width:54px;
+  height:54px;
+  border:0;
+  border-radius:50%;
+  background:linear-gradient(145deg,#3d7bfa,#2359d8);
+  color:#fff;
+  box-shadow:0 10px 22px -6px rgba(47,111,237,.55);
+  display:grid;
+  place-items:center;
+  z-index:40;
+  padding:0;
+}
+.fab:active{transform:scale(.94);}
+
+/* ============================================================
+   底部弹层
+   ============================================================ */
+.mask{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  background:rgba(16,24,38,.42);
+  -webkit-backdrop-filter:blur(2px);
+  backdrop-filter:blur(2px);
+}
+.mask[hidden]{display:none;}
+.sheet{
+  width:100%;
+  max-width:560px;
+  max-height:88vh;
+  overflow-y:auto;
+  background:#fff;
+  border-radius:20px 20px 0 0;
+  padding:8px 18px calc(18px + env(safe-area-inset-bottom));
+  animation:sheetIn .26s cubic-bezier(.22,.9,.3,1);
+  -webkit-overflow-scrolling:touch;
+}
+@keyframes sheetIn{
+  from{transform:translateY(100%);}
+  to{transform:translateY(0);}
+}
+.grip{
+  width:36px;
+  height:4px;
+  border-radius:99px;
+  background:#e2e8f2;
+  margin:0 auto 14px;
+}
+.sheet h2{
+  font-size:16px;
+  font-weight:700;
+  margin-bottom:14px;
+}
+.field{margin-bottom:13px;min-width:0;}
+.field > label{
+  display:block;
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink-2);
+  margin-bottom:6px;
+}
+.field .hint{
+  font-size:10.5px;
+  color:var(--ink-3);
+  margin-top:5px;
+  line-height:1.5;
+}
+
+/* 快捷 chip */
+.chips{
+  display:flex;
+  gap:7px;
+  margin-top:8px;
+  flex-wrap:wrap;
+}
+.chip{
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--ink-2);
+  font-size:12px;
+  padding:6px 12px;
+  border-radius:8px;
+}
+.chip.on{
+  border-color:var(--brand);
+  background:var(--brand-soft);
+  color:var(--brand);
+  font-weight:600;
+}
+
+/* 弹层底部按钮 */
+.sheet-actions{
+  display:flex;
+  gap:10px;
+  margin-top:18px;
+}
+.btn{
+  flex:1 1 0;
+  min-width:0;
+  border:0;
+  border-radius:12px;
+  padding:13px 0;
+  font-size:14px;
+  font-weight:600;
+}
+.btn.primary{background:var(--brand);color:#fff;}
+.btn.primary:active{background:var(--brand-deep);}
+.btn.plain{background:#f1f4f9;color:var(--ink-2);}
+
+/* ============================================================
+   说明区块
+   ============================================================ */
+.guide{
+  margin:20px 16px 0;
+  background:#fff;
+  border-radius:var(--r-md);
+  box-shadow:var(--shadow-sm);
+  overflow:hidden;
+}
+.guide summary{
+  list-style:none;
+  padding:13px 14px;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--ink-2);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.guide summary::-webkit-details-marker{display:none;}
+.guide summary .arrow{
+  font-size:12px;
+  color:var(--ink-3);
+  transition:transform .18s;
+}
+.guide[open] summary .arrow{transform:rotate(90deg);}
+.guide-body{
+  padding:0 14px 14px;
+  font-size:11.5px;
+  color:var(--ink-2);
+  line-height:1.75;
+  border-top:1px solid var(--line-soft);
+  padding-top:12px;
+}
+.guide-body b{color:var(--ink);}
+.guide-body ol{padding-left:16px;list-style:decimal;margin:6px 0;}
+.guide-body li{margin:3px 0;list-style:decimal;}
+.guide-body .kv{
+  display:flex;
+  gap:8px;
+  margin-top:8px;
+  padding-top:8px;
+  border-top:1px dashed var(--line);
+  font-size:11px;
+  color:var(--ink-3);
+}
+
+/* ============================================================
+   Toast
+   ============================================================ */
+#toast{
+  position:fixed;
+  left:50%;
+  bottom:calc(90px + env(safe-area-inset-bottom));
+  transform:translate(-50%,10px);
+  max-width:86vw;
+  padding:10px 15px;
+  border-radius:11px;
+  background:rgba(23,32,46,.95);
+  color:#fff;
+  font-size:12.5px;
+  line-height:1.5;
+  text-align:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s, transform .2s;
+  z-index:80;
+}
+#toast.show{
+  opacity:1;
+  transform:translate(-50%,0);
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 顶栏 ==================== -->
+<header class="topbar">
+  <div class="brand">
+    <h1>复习排期</h1>
+    <p>艾宾浩斯曲线 · 自动排程 · 本地运行</p>
+  </div>
+  <button class="pill" id="permBtn" type="button">
+    <i class="dot"></i><span id="permText">通知</span>
+  </button>
+</header>
+
+<!-- ==================== 统计条 ==================== -->
+<div class="stats">
+  <div class="stat accent">
+    <b id="statToday">0</b>
+    <span>今日任务</span>
+  </div>
+  <div class="stat">
+    <b id="statMinutes">0<small>分</small></b>
+    <span>今日时长</span>
+  </div>
+  <div class="stat" id="statProgressBox">
+    <b id="statProgress">0<small>%</small></b>
+    <span>总进度</span>
+  </div>
+</div>
+
+<!-- ==================== 分段控制器 ==================== -->
+<nav class="segmented" id="segmented">
+  <button type="button" data-tab="plan" class="active">计划</button>
+  <button type="button" data-tab="subjects">科目</button>
+</nav>
+
+<!-- ==================== 计划视图 ==================== -->
+<section id="viewPlan">
+  <div id="planList"></div>
+
+  <details class="guide">
+    <summary>
+      <span>排期规则与打包说明</span>
+      <span class="arrow">›</span>
+    </summary>
+    <div class="guide-body">
+      <b>排期怎么算的</b>
+      <ol>
+        <li>每个知识点首次学习按 <b>25 分钟</b> 计入当天容量。</li>
+        <li>学完后第 <b>1、2、4、7、15</b> 天各安排一次复习，每次 <b>10 分钟</b>。</li>
+        <li>每天先放新学（最多占每日时长的 65%），再把复习插进空档。</li>
+        <li>复习当天排不下时会顺延 1–2 天；超出考试日的轮次自动省略。</li>
+        <li>同一天的任务从 <b>09:00</b> 开始依次排，任务间留 5 分钟缓冲。</li>
+      </ol>
+      <b>HBuilderX 打包</b>
+      <ol>
+        <li>文件改名为 <b>index.html</b> 放在项目根目录。</li>
+        <li>manifest.json → 模块配置 → 勾选 <b>Push(消息推送)</b>。</li>
+        <li>App 权限配置 → 勾选 <b>POST_NOTIFICATIONS</b>、<b>VIBRATE</b>、<b>WAKE_LOCK</b>。</li>
+        <li>minSdkVersion ≥ 21，打包后首次进入点右上角胶囊授权通知。</li>
+        <li>手机设置里允许 App <b>自启动</b> 与 <b>后台运行</b>。</li>
+      </ol>
+      <div class="kv">
+        <span>提示：手动改过时间的任务，重新排期时不会被覆盖；删除的任务也不会再生成。</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ==================== 科目视图 ==================== -->
+<section id="viewSubjects" hidden>
+  <div id="subjectList"></div>
+</section>
+
+<!-- ==================== 悬浮添加按钮 ==================== -->
+<button class="fab" id="fabAdd" type="button" aria-label="添加科目">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+    <path d="M12 5v14M5 12h14"/>
+  </svg>
+</button>
+
+<!-- ==================== 科目弹层 ==================== -->
+<div class="mask" id="subjectMask" hidden>
+  <div class="sheet">
+    <div class="grip"></div>
+    <h2 id="subjectSheetTitle">添加科目</h2>
+
+    <div class="field">
+      <label for="fName">科目名称</label>
+      <input type="text" id="fName" maxlength="20" placeholder="例如：高等数学">
+    </div>
+
+    <div class="field">
+      <label for="fDate">考试日期</label>
+      <input type="date" id="fDate">
+      <div class="hint">排期会一直生成到考试当天为止</div>
+    </div>
+
+    <div class="field">
+      <label for="fMinutes">每天可学习时长（分钟）</label>
+      <input type="number" id="fMinutes" min="10" max="600" step="5" value="90" inputmode="numeric">
+      <div class="chips" id="minChips">
+        <button class="chip" type="button" data-min="30">30 分</button>
+        <button class="chip on" type="button" data-min="60">1 小时</button>
+        <button class="chip" type="button" data-min="90">1.5 小时</button>
+        <button class="chip" type="button" data-min="120">2 小时</button>
+        <button class="chip" type="button" data-min="180">3 小时</button>
+      </div>
+      <div class="hint">这是软上限。知识点多时会自动压缩新学数量，优先保证复习轮次。</div>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn plain" type="button" id="subjectCancel">取消</button>
+      <button class="btn primary" type="button" id="subjectSave">保存并排期</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 改时间弹层 ==================== -->
+<div class="mask" id="timeMask" hidden>
+  <div class="sheet">
+    <div class="grip"></div>
+    <h2>调整提醒时间</h2>
+    <div class="field">
+      <label for="fTime">新的日期与时间</label>
+      <input type="datetime-local" id="fTime">
+      <div class="hint" id="timeHint">改动后该任务不会被自动排期覆盖，系统通知也会按新时间重排。</div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn plain" type="button" id="timeCancel">取消</button>
+      <button class="btn primary" type="button" id="timeSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+ * 复习排期工具
+ * ------------------------------------------------------------
+ * 纯前端单文件：所有数据存在 localStorage，不联网、不依赖后端。
+ * 核心是把「科目 + 知识点 + 考试日期 + 每日时长」换算成
+ * 一张按天排满的学习与复习任务表，并落到具体时刻。
+ * ============================================================ */
+(function () {
+  'use strict';
+
+  /* ----------------------------------------------------------
+   * 一、常量配置
+   * ---------------------------------------------------------- */
+
+  var STORAGE_KEY = 'study_scheduler_v1';   // 本地存储键名
+  var DAY_MS      = 24 * 60 * 60 * 1000;    // 一天的毫秒数
+
+  // 艾宾浩斯复习间隔（天）：学完后的第 1、2、4、7、15 天各复习一次
+  var EBB_GAPS = [1, 2, 4, 7, 15];
+
+  var LEARN_MIN   = 25;    // 单个知识点首次学习预计耗时（分钟）
+  var REV_MIN     = 10;    // 单次复习预计耗时（分钟）
+  var LEARN_SHARE = 0.65;  // 每天时长里留给「新学」的比例，其余留给复习
+  var OVERFLOW    = 1.15;  // 插入复习时允许超出每日时长的比例
+  var SHIFT_LIMIT = 2;     // 复习当天排不下时，最多往后顺延几天
+  var DAY_START   = 9;     // 每天从 9:00 开始排任务
+  var DAY_END     = 22;    // 每天最晚排到 22:00
+  var SLOT_GAP    = 5;     // 相邻任务之间预留的缓冲（分钟）
+
+  var NOTIFY_HORIZON = 48 * 60 * 60 * 1000; // 只为未来 48 小时内的任务排原生通知
+  var MAX_NATIVE     = 30;                  // 原生延迟通知的排程上限
+
+  /* ----------------------------------------------------------
+   * 二、运行时状态
+   * ---------------------------------------------------------- */
+
+  var state = {
+    subjects: [],   // 科目：{ id, name, examDate, dailyMinutes, createdAt }
+    points: [],     // 知识点：{ id, subjectId, title, createdAt }
+    tasks: [],      // 排期生成的任务
+    suppressed: {}  // 被用户手动删掉的自动任务 key，重排时跳过
+  };
+
+  var scheduleWarnings = {};   // subjectId -> [提示文案]，只在内存里
+  var expandedDays     = null; // 计划页展开的日期集合，惰性初始化
+  var editingSubjectId = null; // 科目弹层当前编辑的对象；null 表示新增
+  var editingTaskId    = null; // 改时间弹层当前编辑的任务
+  var activeTab        = 'plan';
+
+  /* ----------------------------------------------------------
+   * 三、通用工具
+   * ---------------------------------------------------------- */
+
+  /** 生成短唯一 id */
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  /** HTML 转义，所有用户输入进模板前都要过一遍 */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /** 取某时间戳当天 00:00 的时间戳 */
+  function startOfDay(ts) {
+    var d = new Date(ts);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  }
+
+  /** 取某天固定钟点的时间戳 */
+  function atHour(dayTs, h) {
+    var d = new Date(dayTs);
+    d.setHours(h, 0, 0, 0);
+    return d.getTime();
+  }
+
+  /** 日期分组用的 key */
+  function dayKey(ts) {
+    return 'd' + startOfDay(ts);
+  }
+
+  /** 两位数补零 */
+  function pad2(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  /** 13:05 */
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  /** 12月5日 / 今天 · 12月5日 */
+  function fmtDay(ts) {
+    var d = new Date(ts);
+    var base = (d.getMonth() + 1) + '月' + d.getDate() + '日';
+    var diff = Math.round((startOfDay(ts) - startOfDay(Date.now())) / DAY_MS);
+    if (diff === 0) return '今天 · ' + base;
+    if (diff === 1) return '明天 · ' + base;
+    if (diff === 2) return '后天 · ' + base;
+    if (diff === -1) return '昨天 · ' + base;
+    return base + ' 周' + '日一二三四五六'.charAt(d.getDay());
+  }
+
+  /** yyyy-mm-dd，用于 input[type=date] */
+  function toDateValue(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  /** yyyy-mm-ddThh:mm，用于 input[type=datetime-local] */
+  function toDateTimeValue(ts) {
+    var d = new Date(ts);
+    return toDateValue(ts) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  /** 按 id 找科目 */
+  function subjectOf(id) {
+    for (var i = 0; i < state.subjects.length; i++) {
+      if (state.subjects[i].id === id) return state.subjects[i];
+    }
+    return null;
+  }
+
+  /** 按 id 找任务 */
+  function taskOf(id) {
+    for (var i = 0; i < state.tasks.length; i++) {
+      if (state.tasks[i].id === id) return state.tasks[i];
+    }
+    return null;
+  }
+
+  /** 轻提示 */
+  var toastTimer = null;
+  function toast(msg, ms) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('show');
+    }, ms || 2200);
+  }
+
+  /* ----------------------------------------------------------
+   * 四、本地存储
+   * ---------------------------------------------------------- */
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (d && Array.isArray(d.subjects)) state.subjects = d.subjects;
+      if (d && Array.isArray(d.points))   state.points   = d.points;
+      if (d && Array.isArray(d.tasks))    state.tasks    = d.tasks;
+      if (d && d.suppressed && typeof d.suppressed === 'object') state.suppressed = d.suppressed;
+
+      // 兜底：补全旧数据缺失的字段
+      state.subjects.forEach(function (s) {
+        if (!s.id) s.id = uid();
+        if (!s.dailyMinutes) s.dailyMinutes = 90;
+        if (!s.createdAt) s.createdAt = Date.now();
+      });
+      state.tasks.forEach(function (t) {
+        if (!t.id) t.id = uid();
+        if (typeof t.done !== 'boolean') t.done = false;
+        if (typeof t.manual !== 'boolean') t.manual = false;
+        if (typeof t.notified !== 'boolean') t.notified = false;
+      });
+    } catch (e) {
+      console.warn('[复习排期] 读取本地数据失败：', e);
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.warn('[复习排期] 保存失败：', e);
+      toast('本地存储写入失败，可能是空间不足');
+    }
+  }
+
+  /* ----------------------------------------------------------
+   * 五、排期算法（核心）
+   * ---------------------------------------------------------- */
+
+  /**
+   * 为单个科目计算「哪一天做哪些任务」。
+   *
+   * 注意：这里只决定日期，不决定具体钟点。
+   * 具体时刻由 rebuildAll 统一分配，因为多个科目共用同一条每日时间轴——
+   * 否则三门课会全部挤在 09:00 同时开始。
+   *
+   * 思路：
+   *  1) 以传入的 day0 为起点，算到该科考试当天为止的日期窗口。
+   *  2) 建立「每日已用分钟」账本（各科目独立核算）。
+   *  3) 第一轮只排新学：按知识点录入顺序依次填，每天新学最多占 LEARN_SHARE。
+   *  4) 第二轮排复习：对每个知识点，按 EBB_GAPS 依次尝试放到「学习日 + 间隔」那天；
+   *     那天放不下就往后顺延，最多 SHIFT_LIMIT 天；仍然放不下或已超出考试日就省略。
+   *
+   * @param {Object} subject 科目对象
+   * @param {number} day0    统一排期起点（当天 00:00 的时间戳）
+   * @returns {{drafts:Array, warnings:Array}}
+   */
+  function scheduleSubject(subject, day0) {
+    var pts = state.points.filter(function (p) {
+      return p.subjectId === subject.id;
+    });
+    if (!pts.length) {
+      return { drafts: [], warnings: ['还没有录入知识点'] };
+    }
+
+    /* --- 1. 日期窗口 --- */
+    var examDay = startOfDay(subject.examDate);
+    var totalDays = Math.round((examDay - day0) / DAY_MS) + 1; // 含考试当天
+    if (totalDays <= 0) {
+      return { drafts: [], warnings: ['考试日期已过，无法排期'] };
+    }
+
+    /* --- 2. 每日容量账本 --- */
+    var cap = Math.max(LEARN_MIN, Number(subject.dailyMinutes) || 90);
+    var load = [];
+    for (var i = 0; i < totalDays; i++) load.push(0);
+
+    /* --- 3. 分配新学任务 --- */
+    var learnCap = Math.max(LEARN_MIN, Math.floor(cap * LEARN_SHARE));
+    var learnDay = {};   // pointId -> 第几天（0 基）
+    var idx = 0;
+    var d, d2;
+
+    for (d = 0; d < totalDays && idx < pts.length; d++) {
+      while (idx < pts.length && load[d] + LEARN_MIN <= learnCap) {
+        learnDay[pts[idx].id] = d;
+        load[d] += LEARN_MIN;
+        idx++;
+      }
+    }
+    // 还有知识点没排下：放宽到整天容量再填一遍，保证基础学习不掉队
+    if (idx < pts.length) {
+      for (d2 = 0; d2 < totalDays && idx < pts.length; d2++) {
+        while (idx < pts.length && load[d2] + LEARN_MIN <= cap) {
+          learnDay[pts[idx].id] = d2;
+          load[d2] += LEARN_MIN;
+          idx++;
+        }
+      }
+    }
+    var unplaced = pts.length - idx;   // 实在排不下的知识点数量
+
+    /* --- 4. 生成复习任务 --- */
+    var drafts = [];     // 草稿：{ key, pointId, title, day, kind, round, minutes, late }
+    var dropped = 0;     // 因时间不足被省略的复习轮次
+    var seen = {};       // 防止同一知识点同一天出现两次
+
+    pts.forEach(function (p) {
+      var ld = learnDay[p.id];
+      if (ld === undefined) return;   // 这个点没排上，直接跳过
+
+      // 新学任务
+      drafts.push({
+        key: p.id + ':L',
+        pointId: p.id,
+        title: p.title,
+        subjectId: subject.id,
+        day: ld,
+        kind: 'learn',
+        round: 0,
+        minutes: LEARN_MIN,
+        late: 0
+      });
+
+      // 后续复习任务
+      EBB_GAPS.forEach(function (gap, k) {
+        var target = ld + gap;
+        if (target > totalDays - 1) {
+          dropped++;   // 复习日超出考试窗口，省略
+          return;
+        }
+        var placed = -1;
+        for (var s = 0; s <= SHIFT_LIMIT; s++) {
+          var dd = target + s;
+          if (dd > totalDays - 1) break;
+          if (load[dd] + REV_MIN <= cap * OVERFLOW) {
+            placed = dd;
+            break;
+          }
+        }
+        if (placed < 0) {
+          dropped++;   // 附近几天都满了，省略这一轮
+          return;
+        }
+        var sig = p.id + '@' + placed;
+        if (seen[sig]) {
+          dropped++;   // 已经被挤到和另一轮同一天，去重
+          return;
+        }
+        seen[sig] = 1;
+        load[placed] += REV_MIN;
+        drafts.push({
+          key: p.id + ':R' + (k + 1),
+          pointId: p.id,
+          title: p.title,
+          subjectId: subject.id,
+          day: placed,
+          kind: 'review',
+          round: k + 1,
+          minutes: REV_MIN,
+          late: placed - target   // 顺延了几天
+        });
+      });
+    });
+
+    /* --- 5. 生成提示 --- */
+    var warnings = [];
+    if (dropped > 0) {
+      warnings.push('时间不够，' + dropped + ' 轮复习被自动省略');
+    }
+    if (unplaced > 0) {
+      warnings.push(unplaced + ' 个知识点没排上，建议增加每天时长或减少知识点');
+    }
+    if (totalDays <= 2 && pts.length > 2) {
+      warnings.push('离考试太近，只能安排最紧凑的复习');
+    }
+
+    return { drafts: drafts, warnings: warnings };
+  }
+
+  /**
+   * 重排全部科目，并把所有科目的任务落到同一条每日时间轴上。
+   *
+   * 关键点：
+   *  - 日期由各科目独立核算（每个科目有自己的考试日和每日时长）；
+   *  - 具体时刻统一分配：每天从 09:00 开始，按科目顺序依次排，
+   *    所以三门课不会同时挤在 09:00；
+   *  - 已完成的、手动改过时间的任务会保留原时间与状态；
+   *  - 用户主动删掉的任务（记录在 suppressed 里）不会再被生成。
+   */
+  function rebuildAll() {
+    // 先按 key 索引旧任务
+    var old = {};
+    state.tasks.forEach(function (t) {
+      if (t.key) old[t.key] = t;
+    });
+
+    /* --- 1. 排期起点：统一算一次 --- */
+    var now = Date.now();
+    var day0 = startOfDay(now);
+    // 今天的可用起点：不早于 09:00，也不早于「现在 + 30 分钟」
+    var firstCursor = Math.max(now + 30 * 60000, atHour(day0, DAY_START));
+    // 至少要留得下一整块新学任务，否则今天开始排会一路排到深夜，不如明天再开始
+    if (firstCursor + (LEARN_MIN + SLOT_GAP) * 60000 > atHour(day0, DAY_END)) {
+      day0 += DAY_MS;
+      firstCursor = atHour(day0, DAY_START);
+    }
+
+    /* --- 2. 收集所有科目的排期草稿 --- */
+    var drafts = [];
+    scheduleWarnings = {};
+
+    state.subjects.forEach(function (s, order) {
+      var r = scheduleSubject(s, day0);
+      scheduleWarnings[s.id] = r.warnings;
+      r.drafts.forEach(function (x) {
+        x.subjectOrder = order;   // 用于同一天里按科目顺序排队
+        drafts.push(x);
+      });
+    });
+
+    /* --- 3. 按天分组，统一分配时刻 --- */
+    var byDay = {};
+    drafts.forEach(function (x) {
+      if (!byDay[x.day]) byDay[x.day] = [];
+      byDay[x.day].push(x);
+    });
+
+    var all = [];
+    Object.keys(byDay).forEach(function (dayStr) {
+      var day = Number(dayStr);
+      var list = byDay[day];
+
+      // 同一天内：按科目录入顺序成块排列，块内新学在前、复习按轮次递增
+      list.sort(function (a, b) {
+        if (a.subjectOrder !== b.subjectOrder) return a.subjectOrder - b.subjectOrder;
+        if (a.kind !== b.kind) return a.kind === 'learn' ? -1 : 1;
+        return a.round - b.round;
+      });
+
+      // 第一天从「现在 + 30 分钟」或 09:00 起，其余天固定 09:00
+      var cursor = (day === 0) ? firstCursor : atHour(day0 + day * DAY_MS, DAY_START);
+
+      list.forEach(function (x) {
+        // 用户删掉过的任务不再生成
+        if (state.suppressed[x.key]) return;
+
+        var t = {
+          key: x.key,
+          id: '',
+          subjectId: x.subjectId,
+          pointId: x.pointId,
+          title: x.title,
+          kind: x.kind,
+          round: x.round,
+          dueAt: cursor,
+          minutes: x.minutes,
+          late: x.late || 0,
+          done: false,
+          completedAt: null,
+          notified: false,
+          nativeScheduledFor: null,
+          manual: false
+        };
+
+        // 与旧任务对齐，保住完成状态和手动改过的时间
+        var prev = old[x.key];
+        if (prev) {
+          t.id = prev.id;
+          if (prev.done) {
+            // 已完成：锁住完成状态和当时的时刻，不因重排而挪走
+            t.done = true;
+            t.completedAt = prev.completedAt;
+            t.dueAt = prev.dueAt;
+            t.notified = true;
+            t.nativeScheduledFor = prev.nativeScheduledFor;
+          } else if (prev.manual) {
+            // 手动改过时间：尊重用户的设定，但通知需要按新时刻重新排
+            t.dueAt = prev.dueAt;
+            t.manual = true;
+            if (prev.dueAt === t.dueAt) {
+              t.notified = prev.notified;
+              t.nativeScheduledFor = prev.nativeScheduledFor;
+            }
+          }
+        }
+
+        if (!t.id) t.id = uid();
+
+        // 游标按计划时长推进。
+        // 即使某个任务被手动改到别的时间，这里也照常占位——
+        // 这样改一个任务不会把当天后面所有任务的时间全部挪动。
+        cursor += (x.minutes + SLOT_GAP) * 60000;
+        all.push(t);
+      });
+    });
+
+    all.sort(function (a, b) { return a.dueAt - b.dueAt; });
+    state.tasks = all;
+    save();
+  }
+
+  /* ----------------------------------------------------------
+   * 六、通知
+   * ---------------------------------------------------------- */
+
+  /** 是否具备调用原生推送的条件（在 HBuilderX 打包的 App 里才为 true） */
+  function canUsePlusPush() {
+    return !!(window.plus && window.plus.push && window.plus.os &&
+              (window.plus.os.name === 'Android' || window.plus.os.name === 'iOS'));
+  }
+
+  /** 更新顶栏权限胶囊的显示 */
+  function renderPerm(stateName) {
+    var btn = document.getElementById('permBtn');
+    var txt = document.getElementById('permText');
+    if (!btn || !txt) return;
+
+    btn.classList.remove('on', 'off');
+    if (stateName === 'granted') {
+      btn.classList.add('on');
+      txt.textContent = '通知已开';
+    } else if (stateName === 'denied') {
+      btn.classList.add('off');
+      txt.textContent = '通知被拒';
+    } else {
+      txt.textContent = '通知未开';
+    }
+  }
+
+  /**
+   * 申请通知权限。
+   * Android 13(API 33) 起 POST_NOTIFICATIONS 是运行时危险权限，
+   * 只在 Manifest 里声明不够，必须在运行时申请，否则通知会被系统直接丢弃。
+   */
+  function requestNotificationPermission() {
+    // 场景一：HBuilderX 打包的 App
+    if (window.plus && window.plus.android) {
+      var main = window.plus.android.runtimeMainActivity();
+      var Build = window.plus.android.importClass('android.os.Build$VERSION');
+      var sdkInt = Build.SDK_INT;
+
+      if (sdkInt < 33) {
+        // Android 12 及以下不需要运行时授权
+        renderPerm('granted');
+        toast('当前系统无需手动授权，通知已可用');
+        return;
+      }
+
+      window.plus.android.requestPermissions(
+        ['android.permission.POST_NOTIFICATIONS'],
+        function (result) {
+          var ok = false;
+          if (result.granted && result.granted.length) ok = true;
+          renderPerm(ok ? 'granted' : 'denied');
+          if (ok) {
+            toast('通知权限已开启');
+            syncNativeNotifications();
+          } else {
+            toast('已拒绝，点「通知被拒」可去系统设置里打开', 3000);
+            openAppNotificationSettings(main);
+          }
+        },
+        function (err) {
+          console.warn('[复习排期] 申请通知权限失败', err);
+          renderPerm('denied');
+        }
+      );
+      return;
+    }
+
+    // 场景二：普通浏览器（调试用）
+    if (typeof Notification === 'undefined') {
+      renderPerm('denied');
+      toast('当前环境不支持系统通知');
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      renderPerm('granted');
+      return;
+    }
+    Notification.requestPermission().then(function (p) {
+      renderPerm(p === 'granted' ? 'granted' : 'denied');
+      if (p === 'granted') toast('通知权限已开启');
+    });
+  }
+
+  /** 跳到本应用的系统设置页，方便用户手动开通知 */
+  function openAppNotificationSettings(main) {
+    try {
+      var Intent = window.plus.android.importClass('android.content.Intent');
+      var Settings = window.plus.android.importClass('android.provider.Settings');
+      var Uri = window.plus.android.importClass('android.net.Uri');
+      var intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+      var uri = Uri.fromParts('package', main.getPackageName(), null);
+      intent.setData(uri);
+      main.startActivity(intent);
+    } catch (e) {
+      console.warn('[复习排期] 跳转设置失败', e);
+    }
+  }
+
+  /** 任务的推送正文 */
+  function taskNotifyBody(t) {
+    var s = subjectOf(t.subjectId);
+    var name = s ? s.name : '';
+    return t.kind === 'learn'
+      ? '新学 · ' + (name ? name + ' · ' : '') + t.title
+      : '复习' + t.round + ' · ' + (name ? name + ' · ' : '') + t.title;
+  }
+
+  /**
+   * 把即将到点的任务排进系统通知队列。
+   *
+   * 只排未来 48 小时内的任务，理由：
+   *  - 纯前端无法保证几天后 App 还活着，排太远没有意义；
+   *  - 也避免一次排上百条通知把系统队列挤爆。
+   * App 每次启动 / 回到前台都会再补排一次。
+   */
+  function syncNativeNotifications() {
+    if (!canUsePlusPush()) return;
+
+    var now = Date.now();
+    var upcoming = state.tasks
+      .filter(function (t) {
+        return !t.done && t.dueAt > now && t.dueAt <= now + NOTIFY_HORIZON;
+      })
+      .sort(function (a, b) { return a.dueAt - b.dueAt; })
+      .slice(0, MAX_NATIVE);
+
+    var scheduled = 0;
+    upcoming.forEach(function (t) {
+      // 同一个时刻只排一次，避免重复弹
+      if (t.nativeScheduledFor === t.dueAt) return;
+
+      var delay = Math.round((t.dueAt - now) / 1000); // plus.push 的 delay 单位是「秒」
+      try {
+        window.plus.push.createMessage(
+          taskNotifyBody(t),
+          JSON.stringify({ id: t.id, dueAt: t.dueAt }),
+          {
+            title: '复习提醒',
+            sound: 'system',
+            delay: delay,
+            cover: false
+          }
+        );
+        t.nativeScheduledFor = t.dueAt;
+        scheduled++;
+      } catch (e) {
+        console.warn('[复习排期] 排入系统通知失败', e);
+      }
+    });
+
+    if (scheduled) save();
+  }
+
+  /** 浏览器环境下的通知兜底（打包后走 plus.push，不会进这里） */
+  function notifyWeb(t) {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    try {
+      new Notification('复习提醒', {
+        body: taskNotifyBody(t),
+        tag: 'review-' + t.id
+      });
+    } catch (e) {
+      console.warn('[复习排期] 浏览器通知失败', e);
+    }
+  }
+
+  /**
+   * 轮询到期任务，做「补发」。
+   * 原生延迟通知是主通道，这里是兜底：App 在前台时每 20 秒检查一次，
+   * 防止排程失败或时区跳变导致漏提醒。
+   */
+  function checkDueTasks() {
+    var now = Date.now();
+    var hit = [];
+
+    state.tasks.forEach(function (t) {
+      if (t.done || t.notified) return;
+      if (t.dueAt > now) return;
+      // 超过 6 小时的老任务不补发，避免一打开就刷屏
+      if (now - t.dueAt > 6 * 60 * 60 * 1000) {
+        t.notified = true;
+        return;
+      }
+      t.notified = true;
+      hit.push(t);
+    });
+
+    if (!hit.length) return;
+
+    save();
+    notifyWeb(hit[0]);
+
+    // App 内提示 + 振动
+    if (hit.length === 1) {
+      toast('该复习了：' + hit[0].title, 3000);
+    } else {
+      toast('有 ' + hit.length + ' 个任务到时间了', 3000);
+    }
+    vibrate(60);
+    if (activeTab === 'plan') renderPlan();
+    renderStats();
+  }
+
+  /** 触发振动（可能不被支持，忽略异常） */
+  function vibrate(ms) {
+    try {
+      if (window.plus && window.plus.device) {
+        window.plus.device.vibrate(ms);
+      } else if (navigator.vibrate) {
+        navigator.vibrate(ms);
+      }
+    } catch (e) { /* 忽略 */ }
+  }
+
+  /** 点击通知后，定位到对应任务 */
+  function handlePushClick(msg) {
+    var data = null;
+    try {
+      data = JSON.parse(msg.payload || '{}');
+    } catch (e) {
+      return;
+    }
+    var t = data.id ? taskOf(data.id) : null;
+    if (!t) return;
+
+    // 时刻对不上说明任务已被重排或提前完成，只提示不误导
+    if (data.dueAt && t.dueAt !== data.dueAt) {
+      toast('该任务的复习时间已更新为 ' + fmtDay(t.dueAt) + ' ' + fmtTime(t.dueAt), 3200);
+      return;
+    }
+
+    switchTab('plan');
+    // 确保目标任务所在的那一天是展开的，否则滚不过去
+    expandedDays = null;
+    ensureExpandedInit();
+    expandedDays[dayKey(t.dueAt)] = true;
+    renderPlan();
+    focusTask(t.id);
+  }
+
+  /** 滚动到任务并高亮一下 */
+  function focusTask(id) {
+    setTimeout(function () {
+      var el = document.querySelector('.task[data-id="' + id + '"]');
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.style.transition = 'background .3s';
+      el.style.background = '#eef4ff';
+      setTimeout(function () { el.style.background = ''; }, 1200);
+    }, 80);
+  }
+
+  /* ----------------------------------------------------------
+   * 七、渲染：计划视图
+   * ---------------------------------------------------------- */
+
+  /** 统计条 */
+  function renderStats() {
+    var now = Date.now();
+    var today = startOfDay(now);
+    var tomorrow = today + DAY_MS;
+
+    var todayTasks = 0, todayMin = 0, doneCount = 0;
+
+    state.tasks.forEach(function (t) {
+      if (t.done) { doneCount++; return; }
+      if (t.dueAt >= today && t.dueAt < tomorrow) {
+        todayTasks++;
+        todayMin += t.minutes || 0;
+      }
+    });
+
+    var total = state.tasks.length;
+    var pct = total ? Math.round(doneCount / total * 100) : 0;
+
+    document.getElementById('statToday').textContent = todayTasks;
+    document.getElementById('statMinutes').innerHTML = todayMin + '<small>分</small>';
+    document.getElementById('statProgress').innerHTML = pct + '<small>%</small>';
+  }
+
+  /** 计划视图主渲染 */
+  function renderPlan() {
+    var box = document.getElementById('planList');
+
+    if (!state.subjects.length) {
+      box.innerHTML =
+        '<div class="empty">' +
+          '<div class="ico">' +
+            '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+              '<path d="M4 19.5V5a2 2 0 0 1 2-2h9l5 5v11.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z"/>' +
+              '<path d="M9 8h5M9 12h7M9 16h4"/>' +
+            '</svg>' +
+          '</div>' +
+          '<h3>还没有科目</h3>' +
+          '<p>点右下角 ＋ 添加科目和考试日期，<br>再录入知识点，就能自动排出到考前的计划。</p>' +
+        '</div>';
+      return;
+    }
+
+    if (!state.tasks.length) {
+      box.innerHTML =
+        '<div class="empty">' +
+          '<div class="ico">' +
+            '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">' +
+              '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' +
+            '</svg>' +
+          '</div>' +
+          '<h3>还没有生成任务</h3>' +
+          '<p>去「科目」里给科目添加知识点，<br>排期会立刻自动生成。</p>' +
+        '</div>';
+      return;
+    }
+
+    var now = Date.now();
+    var pending = [];
+    var doneList = [];
+
+    state.tasks.forEach(function (t) {
+      if (t.done) doneList.push(t);
+      else pending.push(t);
+    });
+
+    pending.sort(function (a, b) { return a.dueAt - b.dueAt; });
+    doneList.sort(function (a, b) { return (b.completedAt || 0) - (a.completedAt || 0); });
+
+    // 逾期单独一组
+    var overdue = pending.filter(function (t) { return t.dueAt < now; });
+    var normal = pending.filter(function (t) { return t.dueAt >= now; });
+
+    var html = '';
+
+    if (overdue.length) {
+      html += '<div class="day-group overdue' + (isDayOpen('overdue') ? ' open' : '') + '">';
+      html += dayHead('overdue', '已逾期', overdue, true);
+      if (isDayOpen('overdue')) {
+        overdue.forEach(function (t) { html += taskCard(t, now); });
+      }
+      html += '</div>';
+    }
+
+    // 按天分组
+    var lastKey = null;
+    var group = null;
+    normal.forEach(function (t) {
+      var k = dayKey(t.dueAt);
+      if (k !== lastKey) {
+        if (group) html += closeGroup(group);
+        group = { key: k, ts: startOfDay(t.dueAt), items: [] };
+        lastKey = k;
+      }
+      group.items.push(t);
+    });
+    if (group) html += closeGroup(group);
+
+    // 已完成折叠区
+    if (doneList.length) {
+      var openDone = isDayOpen('done');
+      html += '<div class="day-group' + (openDone ? ' open' : '') + '">';
+      html += dayHead('done', '已完成', doneList, false);
+      if (openDone) {
+        doneList.slice(0, 30).forEach(function (t) { html += taskCard(t, now); });
+      }
+      html += '</div>';
+    }
+
+    box.innerHTML = html;
+  }
+
+  /** 一天的头部（点击可折叠） */
+  function dayHead(key, title, items, isOverdue) {
+    var minutes = 0;
+    items.forEach(function (t) { minutes += t.minutes || 0; });
+    var meta = items.length + ' 个任务 · ' + minutes + ' 分钟';
+
+    return '<button class="day-head" type="button" data-act="toggle-day" data-day="' + esc(key) + '">' +
+             '<h3>' + esc(title) + '</h3>' +
+             '<span class="meta">' + esc(meta) + '</span>' +
+             '<span class="chev">›</span>' +
+           '</button>';
+  }
+
+  /** 输出一组的任务卡并闭合标签 */
+  function closeGroup(group) {
+    var html = '<div class="day-group' + (isDayOpen(group.key) ? ' open' : '') +
+               (group.ts === startOfDay(Date.now()) ? ' today' : '') + '">';
+    html += dayHead(group.key, fmtDay(group.ts), group.items, false);
+    if (isDayOpen(group.key)) {
+      var now = Date.now();
+      group.items.forEach(function (t) { html += taskCard(t, now); });
+    }
+    return html + '</div>';
+  }
+
+  /** 某组是否展开（默认展开今天、明天、逾期） */
+  function isDayOpen(key) {
+    ensureExpandedInit();
+    return !!expandedDays[key];
+  }
+
+  /** 初始化展开状态：默认展开今天、明天和逾期三组 */
+  function ensureExpandedInit() {
+    if (expandedDays !== null) return;
+    expandedDays = {};
+    var today = startOfDay(Date.now());
+    expandedDays[dayKey(today)] = true;
+    expandedDays[dayKey(today + DAY_MS)] = true;
+    expandedDays['overdue'] = true;
+  }
+
+  /** 单个任务卡 */
+  function taskCard(t, now) {
+    var s = subjectOf(t.subjectId);
+    var isOverdue = !t.done && t.dueAt < now;
+    var cls = 'task ' + (t.kind === 'learn' ? 'k-learn' : 'k-review');
+    if (t.done) cls += ' done';
+    if (isOverdue) cls += ' overdue';
+
+    var badge = t.kind === 'learn'
+      ? '<span class="badge learn">新学</span>'
+      : '<span class="badge review">复习' + t.round + '</span>';
+
+    var extra = '';
+    if (isOverdue) extra += '<span class="badge overdue">逾期</span>';
+    if (t.late > 0) extra += '<span class="badge late">顺延' + t.late + '天</span>';
+
+    var timeLabel = t.done ? '完成' : fmtTime(t.dueAt);
+
+    return '<div class="' + cls + '" data-id="' + esc(t.id) + '">' +
+             '<button class="t-time" type="button" data-act="edit-time" data-id="' + esc(t.id) + '"' +
+               (t.done ? ' disabled' : '') + '>' +
+               '<span class="hh">' + esc(timeLabel) + '</span>' +
+               '<span class="dur">' + (t.minutes || 0) + '′</span>' +
+             '</button>' +
+             '<div class="t-body">' +
+               '<div class="t-title">' + esc(t.title) + '</div>' +
+               '<div class="t-sub">' + badge +
+                 '<span class="t-subj">' + esc(s ? s.name : '未知科目') + '</span>' +
+                 extra +
+               '</div>' +
+             '</div>' +
+             '<div class="t-actions">' +
+               '<button class="check' + (t.done ? ' on' : '') + '" type="button"' +
+                 ' data-act="toggle-done" data-id="' + esc(t.id) + '" aria-label="标记完成">' +
+                 '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">' +
+                   '<path d="M4 12.5l5.5 5.5L20 6.5"/>' +
+                 '</svg>' +
+               '</button>' +
+               '<button class="icon-btn danger" type="button" data-act="delete" data-id="' + esc(t.id) + '" aria-label="删除">' +
+                 '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                   '<path d="M3.5 6h17M9 6V4.2A1.2 1.2 0 0 1 10.2 3h3.6A1.2 1.2 0 0 1 15 4.2V6M5.5 6l.9 13.1A1.9 1.9 0 0 0 8.3 21h7.4a1.9 1.9 0 0 0 1.9-1.9L18.5 6"/>' +
+                 '</svg>' +
+               '</button>' +
+             '</div>' +
+           '</div>';
+  }
+
+  /* ----------------------------------------------------------
+   * 八、渲染：科目视图
+   * ---------------------------------------------------------- */
+
+  function renderSubjects() {
+    var box = document.getElementById('subjectList');
+
+    if (!state.subjects.length) {
+      box.innerHTML =
+        '<div class="empty">' +
+          '<div class="ico">' +
+            '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+              '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M8 4V2.8M16 4V2.8M3.5 9.5h17"/>' +
+            '</svg>' +
+          '</div>' +
+          '<h3>先添加一个科目</h3>' +
+          '<p>填好考试日期和每天能学多久，<br>再录入知识点，计划就自动排好了。</p>' +
+        '</div>';
+      return;
+    }
+
+    var now = Date.now();
+    var html = '';
+
+    state.subjects.forEach(function (s) {
+      html += subjectCard(s, now);
+    });
+
+    box.innerHTML = html;
+  }
+
+  /** 单个科目卡 */
+  function subjectCard(s, now) {
+    var pts = state.points.filter(function (p) { return p.subjectId === s.id; });
+    var tasks = state.tasks.filter(function (t) { return t.subjectId === s.id; });
+    var doneCount = tasks.filter(function (t) { return t.done; }).length;
+    var pct = tasks.length ? Math.round(doneCount / tasks.length * 100) : 0;
+
+    // 距考试天数
+    var daysLeft = Math.ceil((startOfDay(s.examDate) - startOfDay(now)) / DAY_MS);
+    var cdCls = 'countdown';
+    var cdText = daysLeft >= 0 ? daysLeft : 0;
+    if (daysLeft < 0) { cdCls += ' urgent'; cdText = '已过'; }
+    else if (daysLeft <= 3) cdCls += ' urgent';
+    else if (daysLeft <= 7) cdCls += ' warnx';
+
+    // 排期提示
+    var warns = scheduleWarnings[s.id] || [];
+    var noticeHtml = '';
+    if (warns.length) {
+      noticeHtml = '<div class="notice">' +
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">' +
+          '<path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/>' +
+        '</svg>' +
+        '<span>' + esc(warns.join('；')) + '</span>' +
+      '</div>';
+    }
+
+    // 知识点列表
+    var ptHtml = '';
+    if (pts.length) {
+      pts.forEach(function (p, i) {
+        ptHtml += '<div class="pt">' +
+          '<span class="idx">' + (i + 1) + '</span>' +
+          '<span class="nm">' + esc(p.title) + '</span>' +
+          '<button class="rm" type="button" data-act="del-point" data-id="' + esc(p.id) + '" aria-label="删除知识点">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">' +
+              '<path d="M6 6l12 12M18 6L6 18"/>' +
+            '</svg>' +
+          '</button>' +
+        '</div>';
+      });
+    } else {
+      ptHtml = '<div class="pt"><span class="nm" style="color:var(--ink-3)">还没有知识点，先在下面添加</span></div>';
+    }
+
+    return '<div class="subj" data-sid="' + esc(s.id) + '">' +
+      '<div class="subj-top">' +
+        '<div class="grow">' +
+          '<div class="subj-name">' + esc(s.name) + '</div>' +
+          '<div class="subj-meta">' +
+            '<span>' + fmtDateOnly(s.examDate) + ' 考试</span>' +
+            '<span class="split">|</span>' +
+            '<span>每天 ' + s.dailyMinutes + ' 分钟</span>' +
+            '<span class="split">|</span>' +
+            '<span>' + pts.length + ' 个知识点</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="' + cdCls + '">' +
+          '<b>' + esc(cdText) + '</b>' +
+          '<span>' + (daysLeft >= 0 ? '天后考试' : '') + '</span>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="prog-text">' +
+        '<span>已完成 ' + doneCount + ' / ' + tasks.length + ' 个任务</span>' +
+        '<span>' + pct + '%</span>' +
+      '</div>' +
+
+      noticeHtml +
+
+      '<div class="pt-head"><b>知识点</b><span>' + pts.length + ' 条</span></div>' +
+      '<div class="pt-list">' + ptHtml + '</div>' +
+
+      '<div class="pt-add">' +
+        '<input type="text" class="pt-input" maxlength="40" placeholder="输入知识点，例如：洛必达法则" data-sid="' + esc(s.id) + '">' +
+        '<button type="button" data-act="add-point" data-sid="' + esc(s.id) + '" aria-label="添加知识点">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">' +
+            '<path d="M12 5v14M5 12h14"/>' +
+          '</svg>' +
+        '</button>' +
+      '</div>' +
+
+      '<div class="subj-foot">' +
+        '<button class="ghost-btn" type="button" data-act="edit-subject" data-sid="' + esc(s.id) + '">修改设置</button>' +
+        '<button class="ghost-btn danger" type="button" data-act="del-subject" data-sid="' + esc(s.id) + '">删除科目</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function fmtDateOnly(ts) {
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  }
+
+  /* ----------------------------------------------------------
+   * 九、交互：科目与知识点
+   * ---------------------------------------------------------- */
+
+  function switchTab(tab) {
+    activeTab = tab;
+    var btns = document.querySelectorAll('#segmented button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === tab);
+    }
+    document.getElementById('viewPlan').hidden = tab !== 'plan';
+    document.getElementById('viewSubjects').hidden = tab !== 'subjects';
+  }
+
+  /** 打开科目弹层（editing 传 null 表示新增） */
+  function openSubjectSheet(subject) {
+    editingSubjectId = subject ? subject.id : null;
+    document.getElementById('subjectSheetTitle').textContent = subject ? '修改科目' : '添加科目';
+    document.getElementById('fName').value = subject ? subject.name : '';
+    document.getElementById('fDate').value = toDateValue(subject ? subject.examDate : Date.now() + 14 * DAY_MS);
+    document.getElementById('fMinutes').value = subject ? subject.dailyMinutes : 60;
+    syncMinChips();
+    document.getElementById('subjectMask').hidden = false;
+    setTimeout(function () { document.getElementById('fName').focus(); }, 260);
+  }
+
+  function closeSubjectSheet() {
+    document.getElementById('subjectMask').hidden = true;
+    editingSubjectId = null;
+  }
+
+  /** 让快捷 chip 的选中态跟输入框同步 */
+  function syncMinChips() {
+    var v = Number(document.getElementById('fMinutes').value) || 0;
+    var chips = document.querySelectorAll('#minChips .chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('on', Number(chips[i].getAttribute('data-min')) === v);
+    }
+  }
+
+  /** 保存科目（新增或修改），随后重排 */
+  function saveSubject() {
+    var name = document.getElementById('fName').value.trim();
+    var dateStr = document.getElementById('fDate').value;
+    var minutes = Number(document.getElementById('fMinutes').value);
+
+    if (!name) {
+      toast('请填写科目名称');
+      return;
+    }
+    if (!dateStr) {
+      toast('请选择考试日期');
+      return;
+    }
+    if (!minutes || minutes < 10) {
+      toast('每天时长至少 10 分钟');
+      return;
+    }
+    if (minutes > 600) minutes = 600;
+
+    // 用当天 23:59 作为考试日边界，保证考试当天也能排任务
+    var examTs = new Date(dateStr + 'T00:00:00').getTime();
+    if (isNaN(examTs)) {
+      toast('考试日期格式不对');
+      return;
+    }
+    examTs = startOfDay(examTs);
+
+    // 先记住是「新增」还是「修改」，因为关闭弹层会清空 editingSubjectId
+    var isEdit = !!editingSubjectId;
+
+    if (isEdit) {
+      var s = subjectOf(editingSubjectId);
+      if (s) {
+        s.name = name;
+        s.examDate = examTs;
+        s.dailyMinutes = minutes;
+      }
+    } else {
+      state.subjects.push({
+        id: uid(),
+        name: name,
+        examDate: examTs,
+        dailyMinutes: minutes,
+        createdAt: Date.now()
+      });
+    }
+
+    save();
+    rebuildAll();
+    renderAll();
+    syncNativeNotifications();
+    closeSubjectSheet();
+    toast(isEdit ? '已更新，排期已重算' : '已添加：' + name + '，去录入知识点吧', 2600);
+  }
+
+  /** 添加知识点 */
+  function addPoint(subjectId, title) {
+    title = (title || '').trim();
+    if (!title) {
+      toast('知识点内容不能为空');
+      return false;
+    }
+    state.points.push({
+      id: uid(),
+      subjectId: subjectId,
+      title: title,
+      createdAt: Date.now()
+    });
+    save();
+    rebuildAll();
+    renderAll();
+    syncNativeNotifications();
+    return true;
+  }
+
+  /** 删除知识点（连带它的任务一起消失） */
+  function deletePoint(pointId) {
+    var p = null;
+    for (var i = 0; i < state.points.length; i++) {
+      if (state.points[i].id === pointId) { p = state.points[i]; break; }
+    }
+    if (!p) return;
+    if (!confirm('删除知识点「' + p.title + '」？\n它相关的所有学习与复习任务都会被移除。')) return;
+
+    state.points = state.points.filter(function (x) { return x.id !== pointId; });
+    // 清掉该知识点遗留的抑制记录，避免以后重建同名任务时被误跳过
+    Object.keys(state.suppressed).forEach(function (k) {
+      if (k.indexOf(pointId + ':') === 0) delete state.suppressed[k];
+    });
+
+    save();
+    rebuildAll();
+    renderAll();
+    syncNativeNotifications();
+    toast('已删除知识点');
+  }
+
+  /** 删除科目 */
+  function deleteSubject(subjectId) {
+    var s = subjectOf(subjectId);
+    if (!s) return;
+    if (!confirm('删除科目「' + s.name + '」？\n该科目下的知识点和全部任务都会被移除。')) return;
+
+    state.subjects = state.subjects.filter(function (x) { return x.id !== subjectId; });
+    state.points = state.points.filter(function (x) { return x.subjectId !== subjectId; });
+    state.tasks = state.tasks.filter(function (x) { return x.subjectId !== subjectId; });
+    delete scheduleWarnings[subjectId];
+
+    save();
+    rebuildAll();
+    renderAll();
+    syncNativeNotifications();
+    toast('已删除科目');
+  }
+
+  /* ----------------------------------------------------------
+   * 十、交互：任务
+   * ---------------------------------------------------------- */
+
+  /** 勾选 / 取消完成 */
+  function toggleDone(taskId) {
+    var t = taskOf(taskId);
+    if (!t) return;
+
+    t.done = !t.done;
+    t.completedAt = t.done ? Date.now() : null;
+    if (!t.done) {
+      // 取消完成：如果时间已经过去，重新允许补发提醒
+      t.notified = t.dueAt < Date.now();
+    }
+
+    save();
+    renderAll();
+    syncNativeNotifications();
+
+    if (t.done) {
+      var left = state.tasks.filter(function (x) {
+        return x.subjectId === t.subjectId && !x.done;
+      }).length;
+      toast(left > 0 ? '已完成，本科目还剩 ' + left + ' 个任务' : '已完成本科目全部任务', 2400);
+    }
+  }
+
+  /** 删除任务 */
+  function deleteTask(taskId) {
+    var t = taskOf(taskId);
+    if (!t) return;
+
+    if (!confirm('删除这个任务？\n重新排期时不会再生成它。')) return;
+
+    // 记录到抑制表，避免下次重排又冒出来
+    if (t.key) state.suppressed[t.key] = true;
+    state.tasks = state.tasks.filter(function (x) { return x.id !== taskId; });
+
+    save();
+    renderAll();
+    syncNativeNotifications();
+    toast('已删除任务');
+  }
+
+  /** 打开改时间弹层 */
+  function openTimeSheet(taskId) {
+    var t = taskOf(taskId);
+    if (!t || t.done) return;
+    editingTaskId = taskId;
+
+    document.getElementById('fTime').value = toDateTimeValue(t.dueAt);
+    var s = subjectOf(t.subjectId);
+    document.getElementById('timeHint').textContent =
+      (s ? s.name + ' · ' : '') + t.title +
+      '　改动后不会被自动排期覆盖。';
+    document.getElementById('timeMask').hidden = false;
+  }
+
+  function closeTimeSheet() {
+    document.getElementById('timeMask').hidden = true;
+    editingTaskId = null;
+  }
+
+  /** 保存新时间 */
+  function saveTime() {
+    var t = taskOf(editingTaskId);
+    if (!t) { closeTimeSheet(); return; }
+
+    var v = document.getElementById('fTime').value;
+    if (!v) { toast('请选择时间'); return; }
+
+    var ts = new Date(v).getTime();
+    if (isNaN(ts)) { toast('时间格式不对'); return; }
+
+    t.dueAt = ts;
+    t.manual = true;            // 标记为手动，重排时保留
+    t.notified = false;
+    t.nativeScheduledFor = null;
+
+    state.tasks.sort(function (a, b) { return a.dueAt - b.dueAt; });
+    save();
+
+    // 保证改到的日期是展开状态
+    expandedDays = null;
+    renderAll();
+    syncNativeNotifications();
+    closeTimeSheet();
+    toast('已改到 ' + fmtDay(ts) + ' ' + fmtTime(ts), 2600);
+  }
+
+  /* ----------------------------------------------------------
+   * 十一、事件绑定
+   * ---------------------------------------------------------- */
+
+  function renderAll() {
+    renderStats();
+    renderPlan();
+    renderSubjects();
+  }
+
+  function bindEvents() {
+    /* 分段控制器 */
+    document.getElementById('segmented').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      switchTab(btn.getAttribute('data-tab'));
+    });
+
+    /* 权限胶囊 */
+    document.getElementById('permBtn').addEventListener('click', function () {
+      var cls = this.className;
+      if (cls.indexOf('off') >= 0) {
+        // 已被拒绝过，直接引导去系统设置
+        if (window.plus && window.plus.android) {
+          openAppNotificationSettings(window.plus.android.runtimeMainActivity());
+          toast('请在系统设置里允许通知', 3000);
+        } else {
+          requestNotificationPermission();
+        }
+      } else {
+        requestNotificationPermission();
+      }
+    });
+
+    /* 悬浮按钮 */
+    document.getElementById('fabAdd').addEventListener('click', function () {
+      openSubjectSheet(null);
+    });
+
+    /* 科目弹层 */
+    document.getElementById('subjectCancel').addEventListener('click', closeSubjectSheet);
+    document.getElementById('subjectSave').addEventListener('click', saveSubject);
+    document.getElementById('subjectMask').addEventListener('click', function (e) {
+      if (e.target === this) closeSubjectSheet();
+    });
+
+    /* 时长快捷 chip */
+    document.getElementById('minChips').addEventListener('click', function (e) {
+      var chip = e.target.closest('.chip');
+      if (!chip) return;
+      document.getElementById('fMinutes').value = chip.getAttribute('data-min');
+      syncMinChips();
+    });
+    document.getElementById('fMinutes').addEventListener('input', syncMinChips);
+
+    /* 时间弹层 */
+    document.getElementById('timeCancel').addEventListener('click', closeTimeSheet);
+    document.getElementById('timeSave').addEventListener('click', saveTime);
+    document.getElementById('timeMask').addEventListener('click', function (e) {
+      if (e.target === this) closeTimeSheet();
+    });
+
+    /* 计划列表：事件委托 */
+    document.getElementById('planList').addEventListener('click', function (e) {
+      var el = e.target.closest('[data-act]');
+      if (!el) return;
+      var act = el.getAttribute('data-act');
+
+      if (act === 'toggle-day') {
+        var k = el.getAttribute('data-day');
+        expandedDays = expandedDays || {};
+        expandedDays[k] = !isDayOpen(k);
+        renderPlan();
+        return;
+      }
+      if (act === 'edit-time') {
+        openTimeSheet(el.getAttribute('data-id'));
+        return;
+      }
+      if (act === 'toggle-done') {
+        toggleDone(el.getAttribute('data-id'));
+        return;
+      }
+      if (act === 'delete') {
+        deleteTask(el.getAttribute('data-id'));
+        return;
+      }
+    });
+
+    /* 科目列表：事件委托 */
+    document.getElementById('subjectList').addEventListener('click', function (e) {
+      var el = e.target.closest('[data-act]');
+      if (!el) return;
+      var act = el.getAttribute('data-act');
+
+      if (act === 'add-point') {
+        var sid = el.getAttribute('data-sid');
+        var input = document.querySelector('.pt-input[data-sid="' + sid + '"]');
+        if (!input) return;
+        if (addPoint(sid, input.value)) {
+          input.value = '';
+          input.focus();
+          toast('知识点已添加，计划已更新');
+        }
+        return;
+      }
+      if (act === 'del-point') {
+        deletePoint(el.getAttribute('data-id'));
+        return;
+      }
+      if (act === 'edit-subject') {
+        var s = subjectOf(el.getAttribute('data-sid'));
+        if (s) openSubjectSheet(s);
+        return;
+      }
+      if (act === 'del-subject') {
+        deleteSubject(el.getAttribute('data-sid'));
+        return;
+      }
+    });
+
+    /* 知识点输入框回车提交 */
+    document.getElementById('subjectList').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var input = e.target;
+      if (!input.classList.contains('pt-input')) return;
+      e.preventDefault();
+      var sid = input.getAttribute('data-sid');
+      if (addPoint(sid, input.value)) {
+        input.value = '';
+        toast('知识点已添加，计划已更新');
+      }
+    });
+  }
+
+  /* ----------------------------------------------------------
+   * 十二、启动
+   * ---------------------------------------------------------- */
+
+  /** HBuilderX / HTML5+ 环境就绪 */
+  function onPlusReady() {
+    try {
+      // 锁定竖屏
+      window.plus.screen.lockOrientation('portrait-primary');
+
+      // 状态栏底色与深色图标，和页面背景一致
+      if (window.plus.navigator.setStatusBarBackground) {
+        window.plus.navigator.setStatusBarBackground('#f2f5fa');
+      }
+      if (window.plus.navigator.setStatusBarStyle) {
+        window.plus.navigator.setStatusBarStyle('dark');
+      }
+
+      // 后台收到的消息自动进通知栏
+      if (window.plus.push.setAutoNotification) {
+        window.plus.push.setAutoNotification(true);
+      }
+
+      // 监听通知点击
+      window.plus.push.addEventListener('click', function (msg) {
+        handlePushClick(msg);
+      }, false);
+
+      // 前台收到推送（本地消息在前台也会触发 receive）
+      window.plus.push.addEventListener('receive', function (msg) {
+        try {
+          var data = JSON.parse(msg.payload || '{}');
+          var t = data.id ? taskOf(data.id) : null;
+          if (t && !t.done) {
+            // 由 plus 送达时，让它自己进通知栏，这里只做页面刷新
+            renderAll();
+          }
+        } catch (e) { /* 忽略非本应用格式 */ }
+      }, false);
+
+      // 首次补排通知
+      syncNativeNotifications();
+      checkDueTasks();
+    } catch (e) {
+      console.warn('[复习排期] plus 初始化异常', e);
+    }
+  }
+
+  function init() {
+    load();
+
+    // 启动时重排一次：处理跨天、时间变化等情况
+    rebuildAll();
+    renderAll();
+    bindEvents();
+
+    // 默认权限状态
+    if (window.plus && window.plus.android) {
+      renderPerm('granted'); // 具体状态在申请时更新
+    } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      renderPerm('granted');
+    } else if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+      renderPerm('denied');
+    } else {
+      renderPerm('default');
+    }
+
+    // App 就绪事件
+    if (window.plus) {
+      onPlusReady();
+    } else {
+      document.addEventListener('plusready', onPlusReady, false);
+    }
+
+    // 启动时先补查一次到期任务（onPlusReady 可能还没触发，这里兜底）
+    checkDueTasks();
+
+    // 每 20 秒检查一次到期任务（兜底补发）
+    setInterval(function () {
+      checkDueTasks();
+    }, 20000);
+
+    // 每分钟刷新一次视图，让「逾期」「今日」状态随时间为准
+    setInterval(function () {
+      if (activeTab === 'plan') renderPlan();
+      renderStats();
+    }, 60000);
+
+    // 回到前台时补排通知并补查一次
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible') return;
+      syncNativeNotifications();
+      checkDueTasks();
+      renderAll();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
